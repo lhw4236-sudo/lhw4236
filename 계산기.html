@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>간단한 전자계산기</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: Arial, "Noto Sans KR", sans-serif;
+      background: linear-gradient(135deg, #1e293b, #0f172a);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: #ffffff;
+    }
+
+    .calculator {
+      width: min(360px, 92%);
+      background: #111827;
+      border-radius: 28px;
+      padding: 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    .title {
+      text-align: center;
+      margin-bottom: 18px;
+      font-size: 24px;
+    }
+
+    .display-box {
+      background: #020617;
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 14px;
+      min-height: 96px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+
+    .expression {
+      min-height: 24px;
+      color: #94a3b8;
+      font-size: 18px;
+      text-align: right;
+      word-break: break-all;
+    }
+
+    .result {
+      min-height: 40px;
+      color: #ffffff;
+      font-size: 34px;
+      font-weight: 800;
+      text-align: right;
+      word-break: break-all;
+    }
+
+    .press-status {
+      height: 32px;
+      margin-bottom: 14px;
+      border-radius: 999px;
+      background: rgba(34, 197, 94, 0.12);
+      color: #bbf7d0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 14px;
+      font-weight: 700;
+      opacity: 0.35;
+      transition: 0.2s;
+    }
+
+    .press-status.active {
+      opacity: 1;
+      background: rgba(34, 197, 94, 0.22);
+      box-shadow: 0 0 18px rgba(34, 197, 94, 0.35);
+      transform: scale(1.02);
+    }
+
+    .buttons {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    button {
+      height: 64px;
+      border: none;
+      border-radius: 18px;
+      background: #1f2937;
+      color: #ffffff;
+      font-size: 22px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: 0.12s;
+      font-family: inherit;
+      position: relative;
+      overflow: hidden;
+    }
+
+    button:hover {
+      background: #374151;
+    }
+
+    button:active {
+      transform: scale(0.94);
+      box-shadow: inset 0 0 18px rgba(255, 255, 255, 0.18);
+    }
+
+    button.clicked {
+      outline: 3px solid #22c55e;
+      background: #14532d;
+      box-shadow: 0 0 20px rgba(34, 197, 94, 0.55);
+    }
+
+    .operator {
+      background: #2563eb;
+    }
+
+    .operator:hover {
+      background: #1d4ed8;
+    }
+
+    .clear {
+      background: #ef4444;
+    }
+
+    .clear:hover {
+      background: #dc2626;
+    }
+
+    .equal {
+      background: #22c55e;
+      grid-row: span 2;
+      height: 140px;
+    }
+
+    .equal:hover {
+      background: #16a34a;
+    }
+
+    .zero {
+      grid-column: span 2;
+    }
+
+    .small-guide {
+      margin-top: 16px;
+      text-align: center;
+      color: #94a3b8;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    @media (max-width: 420px) {
+      .calculator {
+        padding: 18px;
+      }
+
+      button {
+        height: 58px;
+        font-size: 20px;
+      }
+
+      .equal {
+        height: 128px;
+      }
+
+      .result {
+        font-size: 30px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="calculator">
+    <h1 class="title">전자계산기</h1>
+
+    <section class="display-box">
+      <div class="expression" id="expression">0</div>
+      <div class="result" id="result">0</div>
+    </section>
+
+    <div class="press-status" id="pressStatus">
+      버튼 입력 대기 중
+    </div>
+
+    <section class="buttons">
+      <button class="clear" data-value="C">C</button>
+      <button data-value="DEL">⌫</button>
+      <button class="operator" data-value="%">%</button>
+      <button class="operator" data-value="/">÷</button>
+
+      <button data-value="7">7</button>
+      <button data-value="8">8</button>
+      <button data-value="9">9</button>
+      <button class="operator" data-value="*">×</button>
+
+      <button data-value="4">4</button>
+      <button data-value="5">5</button>
+      <button data-value="6">6</button>
+      <button class="operator" data-value="-">−</button>
+
+      <button data-value="1">1</button>
+      <button data-value="2">2</button>
+      <button data-value="3">3</button>
+      <button class="operator" data-value="+">+</button>
+
+      <button class="zero" data-value="0">0</button>
+      <button data-value=".">.</button>
+      <button class="equal" data-value="=">=</button>
+    </section>
+
+    <p class="small-guide">
+      버튼을 누르면 초록색 표시와 입력 상태 메시지가 나타납니다.
+    </p>
+  </main>
+
+  <script>
+    const expressionEl = document.getElementById("expression");
+    const resultEl = document.getElementById("result");
+    const pressStatus = document.getElementById("pressStatus");
+    const buttons = document.querySelectorAll("button");
+
+    let expression = "";
+    let result = "0";
+
+    function updateDisplay() {
+      expressionEl.textContent = expression || "0";
+      resultEl.textContent = result;
+    }
+
+    function showPressStatus(value, button) {
+      let label = value;
+
+      if (value === "*") label = "×";
+      if (value === "/") label = "÷";
+      if (value === "DEL") label = "삭제";
+      if (value === "C") label = "초기화";
+      if (value === "=") label = "계산";
+
+      pressStatus.textContent = `"${label}" 버튼이 눌렸습니다`;
+      pressStatus.classList.add("active");
+
+      button.classList.add("clicked");
+
+      setTimeout(function () {
+        pressStatus.classList.remove("active");
+        button.classList.remove("clicked");
+      }, 280);
+    }
+
+    function isOperator(value) {
+      return value === "+" || value === "-" || value === "*" || value === "/" || value === "%";
+    }
+
+    function addValue(value) {
+      const lastChar = expression.slice(-1);
+
+      if (value === ".") {
+        const parts = expression.split(/[+\-*/%]/);
+        const currentNumber = parts[parts.length - 1];
+
+        if (currentNumber.includes(".")) return;
+
+        if (expression === "" || isOperator(lastChar)) {
+          expression += "0.";
+        } else {
+          expression += ".";
+        }
+
+        return;
+      }
+
+      if (isOperator(value)) {
+        if (expression === "") return;
+
+        if (isOperator(lastChar)) {
+          expression = expression.slice(0, -1) + value;
+        } else {
+          expression += value;
+        }
+
+        return;
+      }
+
+      expression += value;
+    }
+
+    function calculate() {
+      if (expression === "") return;
+
+      const lastChar = expression.slice(-1);
+
+      if (isOperator(lastChar)) {
+        expression = expression.slice(0, -1);
+      }
+
+      try {
+        const answer = Function('"use strict"; return (' + expression + ')')();
+
+        if (!Number.isFinite(answer)) {
+          result = "오류";
+          return;
+        }
+
+        result = Number.isInteger(answer)
+          ? String(answer)
+          : String(Number(answer.toFixed(8)));
+      } catch (error) {
+        result = "오류";
+      }
+    }
+
+    function handleButton(value) {
+      if (value === "C") {
+        expression = "";
+        result = "0";
+        updateDisplay();
+        return;
+      }
+
+      if (value === "DEL") {
+        expression = expression.slice(0, -1);
+        updateDisplay();
+        return;
+      }
+
+      if (value === "=") {
+        calculate();
+        updateDisplay();
+        return;
+      }
+
+      addValue(value);
+      updateDisplay();
+    }
+
+    buttons.forEach(function (button) {
+      button.addEventListener("click", function () {
+        const value = button.dataset.value;
+
+        showPressStatus(value, button);
+        handleButton(value);
+      });
+    });
+
+    updateDisplay();
+  </script>
+</body>
+</html>
